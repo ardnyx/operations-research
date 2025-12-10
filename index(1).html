@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transportation Problem Solver</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4CAF50;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .input-section, .solution-section {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .input-section:hover, .solution-section:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .dimensions {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        h3 {
+            color: #2c3e50;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .matrix-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            background-color: #ffffff;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            text-align: center;
+            transition: background-color 0.2s ease;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        input[type="number"] {
+            width: 70px;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        input[type="number"]:focus {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #4CAF50;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4CAF50, #81C784);
+            opacity: 0.8;
+        }
+
+        .step h4 {
+            margin-top: 20px;
+            color: #4a5568;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-table {
+            margin: 15px 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .step-table th, .step-table td {
+            padding: 10px;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .highlight {
+            background-color: #ffffcc;
+        }
+
+        .selected {
+            background-color: #d4edda;
+            font-weight: bold;
+        }
+
+        .penalty {
+            background-color: #f8d7da;
+        }
+
+        .allocation-value {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .final-solution {
+            font-weight: 600;
+            font-size: 1.2em;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #d4edda;
+            border-radius: 8px;
+            border-left: 5px solid #28a745;
+        }
+
+        .eliminated-row {
+            position: relative;
+        }
+
+        .eliminated-row::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            border-top: 2px solid rgba(255, 0, 0, 0.3);
+            pointer-events: none;
+        }
+
+        .eliminated-col {
+            position: relative;
+        }
+
+        .eliminated-col::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            border-left: 2px solid rgba(255, 0, 0, 0.3);
+            pointer-events: none;
+        }
+
+        .penalty-calculations {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .step-explanation {
+            background-color: #e9ecef;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .allocation-summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ffef;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .closed-loop {
+            background-color: #e3f2fd;
+            border: 2px dashed #2196F3;
+        }
+
+        .loop-corner {
+            position: relative;
+        }
+
+        .loop-arrow-right::after {
+            content: '→';
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .loop-arrow-left::after {
+            content: '←';
+            position: absolute;
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .loop-arrow-up::after {
+            content: '↑';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .loop-arrow-down::after {
+            content: '↓';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .path-visualization {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border-left: 4px solid #1e88e5;
+        }
+
+        .path-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .path-arrow {
+            margin: 0 15px;
+            font-size: 24px;
+            color: #1e88e5;
+        }
+
+        .cell-label {
+            padding: 5px 10px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .cost-change-calculation {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .before-after {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .before, .after {
+            flex: 1;
+            min-width: 300px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .before h5, .after h5 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #495057;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .change-arrow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #6c757d;
+            padding: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            .dimensions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .before-after {
+                flex-direction: column;
+            }
+            
+            .change-arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Transportation Problem Solver using VAM</h1>
+    
+    <div class="container">
+        <div class="input-section">
+            <h2>Input Data</h2>
+            <div class="dimensions">
+                <div>
+                    <label for="sources">Number of Sources:</label>
+                    <input type="number" id="sources" min="1" max="10" value="3">
+                </div>
+                <div>
+                    <label for="destinations">Number of Destinations:</label>
+                    <input type="number" id="destinations" min="1" max="10" value="4">
+                </div>
+                <button onclick="generateTable()">Generate Table</button>
+            </div>
+            
+            <div class="matrix-container" id="inputTable"></div>
+            
+            <div style="margin-top: 20px;">
+                <button onclick="solveTransportation()">Solve Using VAM</button>
+            </div>
+        </div>
+        
+        <div class="solution-section" id="solutionSection" style="display: none;">
+            <h2>Solution Steps</h2>
+            <div id="solutionSteps"></div>
+            <div id="finalSolution" class="final-solution"></div>
+        </div>
+    </div>
+
+    <script>
+        // Generate the input table based on the number of sources and destinations
+        function generateTable() {
+            const sources = parseInt(document.getElementById('sources').value);
+            const destinations = parseInt(document.getElementById('destinations').value);
+            
+            let tableHTML = '<table>';
+            
+            // Header row
+            tableHTML += '<tr><th></th>';
+            for (let j = 1; j <= destinations; j++) {
+                tableHTML += `<th>D${j}</th>`;
+            }
+            tableHTML += '<th>Supply</th></tr>';
+            
+            // Data rows
+            for (let i = 1; i <= sources; i++) {
+                tableHTML += `<tr><th>S${i}</th>`;
+                
+                // Cost cells
+                for (let j = 1; j <= destinations; j++) {
+                    tableHTML += `<td><input type="number" id="cost_${i}_${j}" placeholder="Cost"></td>`;
+                }
+                
+                // Supply cell
+                tableHTML += `<td><input type="number" id="supply_${i}" placeholder="Supply"></td></tr>`;
+            }
+            
+            // Demand row
+            tableHTML += '<tr><th>Demand</th>';
+            for (let j = 1; j <= destinations; j++) {
+                tableHTML += `<td><input type="number" id="demand_${j}" placeholder="Demand"></td>`;
+            }
+            tableHTML += '<td></td></tr>';
+            
+            tableHTML += '</table>';
+            
+            document.getElementById('inputTable').innerHTML = tableHTML;
+        }
+
+        // Solve the transportation problem using Vogel's Approximation Method
+        function solveTransportation() {
+            // Get input values
+            const sources = parseInt(document.getElementById('sources').value);
+            const destinations = parseInt(document.getElementById('destinations').value);
+            
+            // Get cost matrix
+            const costMatrix = [];
+            for (let i = 1; i <= sources; i++) {
+                const row = [];
+                for (let j = 1; j <= destinations; j++) {
+                    const costValue = parseInt(document.getElementById(`cost_${i}_${j}`).value) || 0;
+                    row.push(costValue);
+                }
+                costMatrix.push(row);
+            }
+            
+            // Get supply and demand
+            const supply = [];
+            let totalSupply = 0;
+            for (let i = 1; i <= sources; i++) {
+                const supplyValue = parseInt(document.getElementById(`supply_${i}`).value) || 0;
+                supply.push(supplyValue);
+                totalSupply += supplyValue;
+            }
+            
+            const demand = [];
+            let totalDemand = 0;
+            for (let j = 1; j <= destinations; j++) {
+                const demandValue = parseInt(document.getElementById(`demand_${j}`).value) || 0;
+                demand.push(demandValue);
+                totalDemand += demandValue;
+            }
+            
+            // Check if balanced
+            const balanced = totalSupply === totalDemand;
+            
+            // Clone the original data for solution
+            let workingCostMatrix = JSON.parse(JSON.stringify(costMatrix));
+            let workingSupply = [...supply];
+            let workingDemand = [...demand];
+            
+            // Add dummy if needed
+            let actualSources = sources;
+            let actualDestinations = destinations;
+            
+            if (!balanced) {
+                if (totalSupply < totalDemand) {
+                    // Add dummy source (row)
+                    const dummyRow = Array(destinations).fill(0);
+                    workingCostMatrix.push(dummyRow);
+                    workingSupply.push(totalDemand - totalSupply);
+                    actualSources++; // Increment for dummy source
+                } else {
+                    // Add dummy destination (column)
+                    for (let i = 0; i < sources; i++) {
+                        workingCostMatrix[i].push(0);
+                    }
+                    workingDemand.push(totalSupply - totalDemand);
+                    actualDestinations++; // Increment for dummy destination
+                }
+            }
+            
+            // Prepare for solution display
+            const solutionSection = document.getElementById('solutionSection');
+            const solutionSteps = document.getElementById('solutionSteps');
+            const finalSolution = document.getElementById('finalSolution');
+            
+            solutionSection.style.display = 'block';
+            solutionSteps.innerHTML = '';
+            finalSolution.innerHTML = '';
+            
+            // Initial setup - now using actual dimensions
+            const numRows = workingCostMatrix.length;
+            const numCols = workingCostMatrix[0].length;
+            
+            // Display balanced/unbalanced message
+            let balanceHTML = '<div class="step">';
+            if (balanced) {
+                balanceHTML += '<h3>Step 0: Problem is balanced</h3>';
+                balanceHTML += `<p>Total Supply (${totalSupply}) = Total Demand (${totalDemand})</p>`;
+            } else {
+                balanceHTML += '<h3>Step 0: Problem is unbalanced</h3>';
+                if (totalSupply < totalDemand) {
+                    balanceHTML += `<p>Total Supply (${totalSupply}) < Total Demand (${totalDemand})</p>`;
+                    balanceHTML += `<p>Added dummy source with supply of ${totalDemand - totalSupply}</p>`;
+                } else {
+                    balanceHTML += `<p>Total Supply (${totalSupply}) > Total Demand (${totalDemand})</p>`;
+                    balanceHTML += `<p>Added dummy destination with demand of ${totalSupply - totalDemand}</p>`;
+                }
+            }
+            
+            // Display initial cost matrix with allocation columns
+            balanceHTML += '<h4>Initial Cost Matrix:</h4>';
+            balanceHTML += '<table class="step-table">';
+            
+            // Header row
+            balanceHTML += '<tr><th rowspan="2"></th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                if (j < destinations) {
+                    balanceHTML += `<th colspan="2">D${j+1}</th>`;
+                } else {
+                    balanceHTML += '<th colspan="2">Dummy</th>';
+                }
+            }
+            balanceHTML += '<th rowspan="2">Supply</th></tr>';
+            
+            // Subheader for cost and allocation columns
+            balanceHTML += '<tr>';
+            for (let j = 0; j < actualDestinations; j++) {
+                balanceHTML += '<th>Cost</th><th>Alloc</th>';
+            }
+            balanceHTML += '</tr>';
+            
+            // Data rows
+            for (let i = 0; i < actualSources; i++) {
+                if (i < sources) {
+                    balanceHTML += `<tr><th>S${i+1}</th>`;
+                } else {
+                    balanceHTML += '<tr><th>Dummy</th>';
+                }
+                
+                for (let j = 0; j < actualDestinations; j++) {
+                    balanceHTML += `<td>${workingCostMatrix[i][j]}</td><td class="allocation-value" data-row="${i}" data-col="${j}">-</td>`;
+                }
+                
+                balanceHTML += `<td>${workingSupply[i]}</td></tr>`;
+            }
+            
+            // Demand row
+            balanceHTML += '<tr><th>Demand</th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                balanceHTML += `<td colspan="2">${workingDemand[j]}</td>`;
+            }
+            balanceHTML += '<td></td></tr>';
+            
+            balanceHTML += '</table>';
+            balanceHTML += '</div>';
+            solutionSteps.innerHTML += balanceHTML;
+            
+            // Initialize allocation matrix
+            const allocation = Array(numRows).fill().map(() => Array(numCols).fill(0));
+            
+            // Start VAM algorithm
+            let remainingRows = Array.from({ length: numRows }, (_, i) => i);
+            let remainingCols = Array.from({ length: numCols }, (_, i) => i);
+            let totalCost = 0;
+            let stepCount = 1;
+            
+            while (remainingRows.length > 0 && remainingCols.length > 0) {
+                // Calculate row and column penalties
+                const rowPenalties = calculateRowPenalties(workingCostMatrix, remainingRows, remainingCols);
+                const colPenalties = calculateColumnPenalties(workingCostMatrix, remainingRows, remainingCols);
+                
+                // Find highest penalty
+                const maxRowPenalty = rowPenalties.reduce((max, p) => 
+                    p.penalty > max.penalty ? p : max, { penalty: -1 });
+                
+                const maxColPenalty = colPenalties.reduce((max, p) => 
+                    p.penalty > max.penalty ? p : max, { penalty: -1 });
+                
+                let selectedRow, selectedCol;
+                
+                if (maxRowPenalty.penalty >= maxColPenalty.penalty) {
+                    selectedRow = maxRowPenalty.index;
+                    
+                    // Find minimum cost in the selected row
+                    let minCost = Infinity;
+                    for (let j of remainingCols) {
+                        if (workingCostMatrix[selectedRow][j] < minCost) {
+                            minCost = workingCostMatrix[selectedRow][j];
+                            selectedCol = j;
+                        }
+                    }
+                } else {
+                    selectedCol = maxColPenalty.index;
+                    
+                    // Find minimum cost in the selected column
+                    let minCost = Infinity;
+                    for (let i of remainingRows) {
+                        if (workingCostMatrix[i][selectedCol] < minCost) {
+                            minCost = workingCostMatrix[i][selectedCol];
+                            selectedRow = i;
+                        }
+                    }
+                }
+                
+                // Allocate as much as possible
+                const allocAmount = Math.min(workingSupply[selectedRow], workingDemand[selectedCol]);
+                allocation[selectedRow][selectedCol] = allocAmount;
+                
+                workingSupply[selectedRow] -= allocAmount;
+                workingDemand[selectedCol] -= allocAmount;
+                
+                // Calculate cost - handle dummy rows/cols properly
+                if (selectedRow < sources && selectedCol < destinations) {
+                    totalCost += allocAmount * workingCostMatrix[selectedRow][selectedCol];
+                }
+                
+                // Remove satisfied rows/columns
+                if (workingSupply[selectedRow] === 0) {
+                    remainingRows = remainingRows.filter(r => r !== selectedRow);
+                }
+                
+                if (workingDemand[selectedCol] === 0) {
+                    remainingCols = remainingCols.filter(c => c !== selectedCol);
+                }
+                
+                // Display step
+                displayStep(stepCount, workingCostMatrix, workingSupply, workingDemand, 
+                    rowPenalties, colPenalties, selectedRow, selectedCol, allocAmount, 
+                    totalCost, actualSources, actualDestinations, sources, destinations,
+                    remainingRows, remainingCols);
+                
+                stepCount++;
+            }
+            
+            // Display final solution with improved visualization
+            finalSolution.innerHTML = `<h3>Final VAM Solution</h3>
+                <p>Total Transportation Cost: ${totalCost}</p>`;
+                
+            // Display allocation table with more visual elements
+            let allocTableHTML = '<table class="step-table">';
+            
+            // Header row
+            allocTableHTML += '<tr><th rowspan="2"></th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                if (j < destinations) {
+                    allocTableHTML += `<th colspan="2">D${j+1}</th>`;
+                } else {
+                    allocTableHTML += '<th colspan="2">Dummy</th>';
+                }
+            }
+            allocTableHTML += '</tr>';
+            
+            // Subheader
+            allocTableHTML += '<tr>';
+            for (let j = 0; j < actualDestinations; j++) {
+                allocTableHTML += '<th>Cost</th><th>Alloc</th>';
+            }
+            allocTableHTML += '</tr>';
+            
+            // Data rows
+            for (let i = 0; i < actualSources; i++) {
+                if (i < sources) {
+                    allocTableHTML += `<tr><th>S${i+1}</th>`;
+                } else {
+                    allocTableHTML += '<tr><th>Dummy</th>';
+                }
+                
+                for (let j = 0; j < allocation[i].length; j++) {
+                    // Cost cell
+                    allocTableHTML += `<td>${workingCostMatrix[i][j]}</td>`;
+                    
+                    // Allocation cell
+                    if (allocation[i][j] > 0) {
+                        allocTableHTML += `<td class="selected">${allocation[i][j]}</td>`;
+                    } else {
+                        allocTableHTML += '<td>-</td>';
+                    }
+                }
+                
+                allocTableHTML += '</tr>';
+            }
+            
+            allocTableHTML += '</table>';
+            finalSolution.innerHTML += allocTableHTML;
+            
+            // Add final allocation summary with improved formatting
+            let summaryHTML = '<div class="allocation-summary">';
+            summaryHTML += '<h4>Allocation Summary:</h4><ul>';
+            
+            for (let i = 0; i < actualSources; i++) {
+                for (let j = 0; j < actualDestinations; j++) {
+                    if (allocation[i][j] > 0) {
+                        const fromLabel = i < sources ? `S${i+1}` : 'Dummy Source';
+                        const toLabel = j < destinations ? `D${j+1}` : 'Dummy Destination';
+                        const cost = workingCostMatrix[i][j];
+                        const subtotal = allocation[i][j] * cost;
+                        
+                        // Show allocation details with calculation
+                        if (i < sources && j < destinations) {
+                            summaryHTML += `<li>${fromLabel} to ${toLabel}: ${allocation[i][j]} units × ${cost} = ${subtotal}</li>`;
+                        } else {
+                            summaryHTML += `<li>${fromLabel} to ${toLabel}: ${allocation[i][j]} units × ${cost} = ${subtotal} (dummy allocation)</li>`;
+                        }
+                    }
+                }
+            }
+            
+            summaryHTML += `<li><strong>Total Cost: ${totalCost}</strong></li>`;
+            summaryHTML += '</ul></div>';
+            
+            finalSolution.innerHTML += summaryHTML;
+            
+            // Add optimize button if we have a valid solution
+            finalSolution.innerHTML += `<div style="margin-top: 20px;">
+                <button onclick="optimizeWithSteppingStone()">Optimize with Stepping Stone</button>
+            </div>`;
+            
+            // Store solution data for stepping stone method
+            window.solutionData = {
+                costMatrix: workingCostMatrix,
+                allocation: allocation,
+                totalCost: totalCost,
+                actualSources: actualSources,
+                actualDestinations: actualDestinations,
+                sources: sources,
+                destinations: destinations
+            };
+        }
+
+        // Helper function to calculate row penalties
+        function calculateRowPenalties(costMatrix, remainingRows, remainingCols) {
+            const rowPenalties = [];
+            
+            for (let i of remainingRows) {
+                const rowCosts = remainingCols.map(j => costMatrix[i][j]);
+                if (rowCosts.length === 1) {
+                    rowPenalties.push({ index: i, penalty: rowCosts[0] });
+                } else if (rowCosts.length > 1) {
+                    // Sort costs to find two smallest
+                    const sortedCosts = [...rowCosts].sort((a, b) => a - b);
+                    const penalty = sortedCosts[1] - sortedCosts[0];
+                    rowPenalties.push({ index: i, penalty });
+                } else {
+                    rowPenalties.push({ index: i, penalty: 0 });
+                }
+            }
+            
+            return rowPenalties;
+        }
+
+        // Helper function to calculate column penalties
+        function calculateColumnPenalties(costMatrix, remainingRows, remainingCols) {
+            const colPenalties = [];
+            
+            for (let j of remainingCols) {
+                const colCosts = remainingRows.map(i => costMatrix[i][j]);
+                if (colCosts.length === 1) {
+                    colPenalties.push({ index: j, penalty: colCosts[0] });
+                } else if (colCosts.length > 1) {
+                    // Sort costs to find two smallest
+                    const sortedCosts = [...colCosts].sort((a, b) => a - b);
+                    const penalty = sortedCosts[1] - sortedCosts[0];
+                    colPenalties.push({ index: j, penalty });
+                } else {
+                    colPenalties.push({ index: j, penalty: 0 });
+                }
+            }
+            
+            return colPenalties;
+        }
+
+        // Display step details with enhanced visuals
+        function displayStep(stepCount, costMatrix, workingSupply, workingDemand, 
+                            rowPenalties, colPenalties, selectedRow, selectedCol, allocAmount, 
+                            totalCost, actualSources, actualDestinations, sources, destinations,
+                            remainingRows, remainingCols) {
+            
+            const solutionSteps = document.getElementById('solutionSteps');
+            let stepHTML = `<div class="step">
+                <h3>Step ${stepCount}</h3>`;
+
+            // Show penalty calculations first
+            stepHTML += '<div class="penalty-calculations">';
+            stepHTML += '<h4>Penalty Calculations:</h4>';
+            
+            // Row penalty calculations
+            stepHTML += '<div class="row-penalties">';
+            stepHTML += '<h5>Row Penalties:</h5><ul>';
+            for (let i = 0; i < actualSources; i++) {
+                if (remainingRows.includes(i)) {
+                    const rowCosts = [];
+                    for (let j = 0; j < actualDestinations; j++) {
+                        if (remainingCols.includes(j)) {
+                            rowCosts.push(costMatrix[i][j]);
+                        }
+                    }
+                    if (rowCosts.length > 0) {
+                        const sortedCosts = [...rowCosts].sort((a, b) => a - b);
+                        const rowLabel = i < sources ? `S${i+1}` : 'Dummy';
+                        if (rowCosts.length === 1) {
+                            stepHTML += `<li>${rowLabel}: Only one cost ${sortedCosts[0]} → Penalty = ${sortedCosts[0]}</li>`;
+                        } else {
+                            stepHTML += `<li>${rowLabel}: ${sortedCosts[0]} and ${sortedCosts[1]} are the two smallest costs → Penalty = ${sortedCosts[1]} - ${sortedCosts[0]} = ${sortedCosts[1] - sortedCosts[0]}</li>`;
+                        }
+                    }
+                }
+            }
+            stepHTML += '</ul></div>';
+
+            // Column penalty calculations
+            stepHTML += '<div class="column-penalties">';
+            stepHTML += '<h5>Column Penalties:</h5><ul>';
+            for (let j = 0; j < actualDestinations; j++) {
+                if (remainingCols.includes(j)) {
+                    const colCosts = [];
+                    for (let i = 0; i < actualSources; i++) {
+                        if (remainingRows.includes(i)) {
+                            colCosts.push(costMatrix[i][j]);
+                        }
+                    }
+                    if (colCosts.length > 0) {
+                        const sortedCosts = [...colCosts].sort((a, b) => a - b);
+                        const colLabel = j < destinations ? `D${j+1}` : 'Dummy';
+                        if (colCosts.length === 1) {
+                            stepHTML += `<li>${colLabel}: Only one cost ${sortedCosts[0]} → Penalty = ${sortedCosts[0]}</li>`;
+                        } else {
+                            stepHTML += `<li>${colLabel}: ${sortedCosts[0]} and ${sortedCosts[1]} are the two smallest costs → Penalty = ${sortedCosts[1]} - ${sortedCosts[0]} = ${sortedCosts[1] - sortedCosts[0]}</li>`;
+                        }
+                    }
+                }
+            }
+            stepHTML += '</ul></div></div>';
+
+            // Create allocation tracking matrix
+            const allocationMatrix = Array(actualSources).fill().map(() => Array(actualDestinations).fill(0));
+            
+            // Get previous allocations
+            if (stepCount > 1) {
+                const previousStepElements = document.querySelectorAll('.allocation-value');
+                previousStepElements.forEach(element => {
+                    if (element.dataset.row && element.dataset.col && element.textContent && element.textContent !== '-') {
+                        const row = parseInt(element.dataset.row);
+                        const col = parseInt(element.dataset.col);
+                        allocationMatrix[row][col] = parseInt(element.textContent) || 0;
+                    }
+                });
+            }
+            
+            // Update current allocation
+            if (selectedRow !== undefined && selectedCol !== undefined) {
+                allocationMatrix[selectedRow][selectedCol] = allocAmount;
+            }
+
+            // Show current grid with penalties and allocations
+            let tableHTML = '<table class="step-table">';
+            
+            // Header row with column penalties
+            tableHTML += '<tr><th rowspan="2"></th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                const isEliminated = !remainingCols.includes(j);
+                const cellClass = isEliminated ? 'eliminated-col' : '';
+                if (j < destinations) {
+                    tableHTML += `<th colspan="2" class="${cellClass}">D${j+1}</th>`;
+                } else {
+                    tableHTML += `<th colspan="2" class="${cellClass}">Dummy</th>`;
+                }
+            }
+            tableHTML += '<th rowspan="2">Supply</th><th rowspan="2">Penalty</th></tr>';
+            
+            // Subheader
+            tableHTML += '<tr>';
+            for (let j = 0; j < actualDestinations; j++) {
+                const isEliminated = !remainingCols.includes(j);
+                const cellClass = isEliminated ? 'eliminated-col' : '';
+                tableHTML += `<th class="${cellClass}">Cost</th><th class="${cellClass}">Alloc</th>`;
+            }
+            tableHTML += '</tr>';
+            
+            // Data rows
+            for (let i = 0; i < actualSources; i++) {
+                const isRowEliminated = !remainingRows.includes(i);
+                const rowClass = isRowEliminated ? 'eliminated-row' : '';
+                
+                if (i < sources) {
+                    tableHTML += `<tr class="${rowClass}"><th>S${i+1}</th>`;
+                } else {
+                    tableHTML += `<tr class="${rowClass}"><th>Dummy</th>`;
+                }
+                
+                // Cost and allocation cells
+                for (let j = 0; j < actualDestinations; j++) {
+                    const isColEliminated = !remainingCols.includes(j);
+                    const cellClass = isColEliminated ? 'eliminated-col' : '';
+                    const isSelected = i === selectedRow && j === selectedCol;
+                    
+                    // Cost cell
+                    if (isSelected) {
+                        tableHTML += `<td class="selected ${cellClass}">${costMatrix[i][j]}</td>`;
+                    } else if (!remainingRows.includes(i) || !remainingCols.includes(j)) {
+                        tableHTML += `<td class="${cellClass}"><span style="color: #ccc;">${costMatrix[i][j]}</span></td>`;
+                    } else {
+                        tableHTML += `<td class="${cellClass}">${costMatrix[i][j]}</td>`;
+                    }
+                    
+                    // Allocation cell
+                    if (allocationMatrix[i][j] > 0) {
+                        const allocClass = isSelected ? `selected allocation-value ${cellClass}` : `allocation-value ${cellClass}`;
+                        tableHTML += `<td class="${allocClass}" data-row="${i}" data-col="${j}">${allocationMatrix[i][j]}</td>`;
+                    } else {
+                        tableHTML += `<td class="allocation-value ${cellClass}" data-row="${i}" data-col="${j}">-</td>`;
+                    }
+                }
+                
+                // Supply and penalty
+                const originalSupply = workingSupply[i] + (selectedRow === i ? allocAmount : 0);
+                tableHTML += `<td class="${rowClass}">${workingSupply[i]}${originalSupply !== workingSupply[i] ? 
+                    ` (${originalSupply} - ${allocAmount})` : ''}</td>`;
+                
+                if (remainingRows.includes(i)) {
+                    const rowPenalty = rowPenalties.find(p => p.index === i);
+                    if (rowPenalty) {
+                        tableHTML += `<td class="penalty">${rowPenalty.penalty}</td>`;
+                    } else {
+                        tableHTML += '<td>-</td>';
+                    }
+                } else {
+                    tableHTML += '<td>-</td>';
+                }
+                
+                tableHTML += '</tr>';
+            }
+            
+            // Demand row and penalties
+            tableHTML += '<tr><th>Demand</th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                const isColEliminated = !remainingCols.includes(j);
+                const cellClass = isColEliminated ? 'eliminated-col' : '';
+                const originalDemand = workingDemand[j] + (selectedCol === j ? allocAmount : 0);
+                tableHTML += `<td colspan="2" class="${cellClass}">${workingDemand[j]}${originalDemand !== workingDemand[j] ? 
+                    ` (${originalDemand} - ${allocAmount})` : ''}</td>`;
+            }
+            tableHTML += '<td></td><td></td></tr>';
+            
+            // Column penalties row
+            tableHTML += '<tr><th>Penalty</th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                const isColEliminated = !remainingCols.includes(j);
+                const cellClass = isColEliminated ? 'eliminated-col' : '';
+                if (remainingCols.includes(j)) {
+                    const colPenalty = colPenalties.find(p => p.index === j);
+                    if (colPenalty) {
+                        tableHTML += `<td colspan="2" class="penalty ${cellClass}">${colPenalty.penalty}</td>`;
+                    } else {
+                        tableHTML += `<td colspan="2" class="${cellClass}">-</td>`;
+                    }
+                } else {
+                    tableHTML += `<td colspan="2" class="${cellClass}">-</td>`;
+                }
+            }
+            tableHTML += '<td></td><td></td></tr>';
+            
+            tableHTML += '</table>';
+            
+            // Step explanation
+            const sourceLabel = selectedRow < sources ? `S${selectedRow+1}` : 'Dummy Source';
+            const destLabel = selectedCol < destinations ? `D${selectedCol+1}` : 'Dummy Destination';
+            
+            stepHTML += tableHTML;
+            
+            // Add detailed explanation of the allocation
+            stepHTML += '<div class="step-explanation">';
+            stepHTML += `<h4>Step Details:</h4>
+                <ol>
+                    <li>Selected highest penalty: ${Math.max(...rowPenalties.map(p => p.penalty), ...colPenalties.map(p => p.penalty))}</li>
+                    <li>Allocated ${allocAmount} units from ${sourceLabel} to ${destLabel} at cost ${costMatrix[selectedRow][selectedCol]} per unit</li>
+                    <li>Supply at ${sourceLabel} reduced from ${workingSupply[selectedRow] + allocAmount} to ${workingSupply[selectedRow]}</li>
+                    <li>Demand at ${destLabel} reduced from ${workingDemand[selectedCol] + allocAmount} to ${workingDemand[selectedCol]}</li>
+                    ${workingSupply[selectedRow] === 0 ? `<li>${sourceLabel} is now satisfied and will be eliminated</li>` : ''}
+                    ${workingDemand[selectedCol] === 0 ? `<li>${destLabel} is now satisfied and will be eliminated</li>` : ''}
+                </ol>
+            </div>`;
+            
+            stepHTML += '</div>';
+            solutionSteps.innerHTML += stepHTML;
+        }
+
+        // Enhanced function for stepping stone method optimization
+        function optimizeWithSteppingStone() {
+            const { costMatrix, allocation, totalCost, actualSources, actualDestinations, sources, destinations } = window.solutionData;
+            
+            // Create a deep copy of the allocation matrix to work with
+            let currentAllocation = JSON.parse(JSON.stringify(allocation));
+            let currentTotalCost = totalCost;
+            
+            // Initialize solution display for stepping stone steps
+            const solutionSteps = document.getElementById('solutionSteps');
+            const finalSolution = document.getElementById('finalSolution');
+            let stoneStepCount = 1;
+            
+            let optimizationHTML = `<div class="step">
+                <h3>Stepping Stone Optimization</h3>
+                <p>Starting with the VAM solution with total cost: ${totalCost}</p>
+            </div>`;
+            solutionSteps.innerHTML += optimizationHTML;
+            
+            // Stepping Stone algorithm loop
+            let optimized = false;
+            let maxIterations = 10; // Safety limit to prevent infinite loops
+            let iterationCount = 0;
+            
+            while (!optimized && iterationCount < maxIterations) {
+                iterationCount++;
+                // Calculate net cost changes for all unoccupied cells
+                const netCostChanges = [];
+                
+                // Count basic cells (occupied cells)
+                let basicCellCount = 0;
+                for (let i = 0; i < actualSources; i++) {
+                    for (let j = 0; j < actualDestinations; j++) {
+                        if (currentAllocation[i][j] > 0) {
+                            basicCellCount++;
+                        }
+                    }
+                }
+                
+                // For proper stepping stone method, we need m+n-1 basic cells
+                const requiredBasicCells = actualSources + actualDestinations - 1;
+                
+                if (basicCellCount < requiredBasicCells) {
+                    console.warn(`Warning: Degenerate solution detected. Expected ${requiredBasicCells} basic cells, but found ${basicCellCount}.`);
+                }
+                
+                // Evaluate all unoccupied cells and display the detailed calculation
+                let unoccupiedCellsHTML = `<div class="step">
+                    <h3>Stepping Stone Step ${stoneStepCount}: Evaluating Unoccupied Cells</h3>
+                    <p>For each unoccupied cell, we'll find a closed loop and calculate the net cost change:</p>
+                    <table class="step-table">
+                    <tr>
+                        <th>Unoccupied Cell</th>
+                        <th>Cost</th>
+                        <th>Closed Loop Path</th>
+                        <th>Net Cost Change Calculation</th>
+                        <th>Net Cost Change</th>
+                    </tr>`;
+                
+                // Evaluate all unoccupied cells
+                for (let i = 0; i < actualSources; i++) {
+                    for (let j = 0; j < actualDestinations; j++) {
+                        // Skip occupied cells
+                        if (currentAllocation[i][j] > 0) continue;
+                        
+                        // Find loop for this unoccupied cell
+                        const loop = findBestLoop(i, j, currentAllocation, actualSources, actualDestinations);
+                        
+                        if (loop) {
+                            // Calculate net cost change for this loop
+                            let netChange = 0;
+                            let calculation = '';
+                            
+                            // For stepping stone method, we alternate signs starting with + for the empty cell
+                            for (let k = 0; k < loop.length - 1; k++) { // -1 to avoid double counting
+                                const cell = loop[k];
+                                // Even positions get positive sign, odd positions get negative sign
+                                const sign = k % 2 === 0 ? 1 : -1;
+                                const signSymbol = sign > 0 ? '+' : '-';
+                                
+                                netChange += sign * costMatrix[cell.i][cell.j];
+                                
+                                // Build calculation string
+                                const cellLabel = `(${cell.i < sources ? 'S'+(cell.i+1) : 'Dummy'}, 
+                                                ${cell.j < destinations ? 'D'+(cell.j+1) : 'Dummy'})`;
+                                calculation += `${signSymbol} ${costMatrix[cell.i][cell.j]} [${cellLabel}] `;
+                            }
+                            
+                            netCostChanges.push({
+                                i, j, netChange, loop, calculation
+                            });
+                            
+                            // Display loop for this cell
+                            const cellLabel = `(${i < sources ? 'S'+(i+1) : 'Dummy'}, 
+                                           ${j < destinations ? 'D'+(j+1) : 'Dummy'})`;
+                            
+                            // Create path visualization
+                            let pathVisualization = '';
+                            for (let k = 0; k < loop.length - 1; k++) {
+                                const current = loop[k];
+                                const currentLabel = `(${current.i < sources ? 'S'+(current.i+1) : 'Dummy'}, 
+                                                   ${current.j < destinations ? 'D'+(current.j+1) : 'Dummy'})`;
+                                const sign = k % 2 === 0 ? '+' : '-';
+                                
+                                pathVisualization += `<span class="cell-label">${currentLabel}</span>`;
+                                if (k < loop.length - 2) {
+                                    pathVisualization += `<span class="path-arrow">${sign} → </span>`;
+                                }
+                            }
+                            
+                            unoccupiedCellsHTML += `<tr>
+                                <td>${cellLabel}</td>
+                                <td>${costMatrix[i][j]}</td>
+                                <td>${pathVisualization}</td>
+                                <td>${calculation} = ${netChange}</td>
+                                <td style="color: ${netChange < 0 ? 'green' : 'red'}">${netChange}</td>
+                            </tr>`;
+                        } else {
+                            const cellLabel = `(${i < sources ? 'S'+(i+1) : 'Dummy'}, 
+                                           ${j < destinations ? 'D'+(j+1) : 'Dummy'})`;
+                            unoccupiedCellsHTML += `<tr>
+                                <td>${cellLabel}</td>
+                                <td>${costMatrix[i][j]}</td>
+                                <td colspan="3">No valid loop found</td>
+                            </tr>`;
+                        }
+                    }
+                }
+                
+                unoccupiedCellsHTML += '</table></div>';
+                solutionSteps.innerHTML += unoccupiedCellsHTML;
+                
+                // Check if optimal solution is reached
+                if (netCostChanges.length === 0) {
+                    optimized = true;
+                    let optimalHTML = `<div class="step">
+                        <h3>Stepping Stone Step ${stoneStepCount}</h3>
+                        <p>No valid loops found. Optimal solution reached!</p>
+                        </div>`;
+                    solutionSteps.innerHTML += optimalHTML;
+                    continue;
+                }
+                
+                const mostNegative = netCostChanges.reduce((min, change) => 
+                    change.netChange < min.netChange ? change : min, 
+                    { netChange: 0 });
+                    
+                if (mostNegative.netChange >= 0) {
+                    // Optimal solution reached
+                    optimized = true;
+                    
+                    let optimalHTML = `<div class="step">
+                        <h3>Stepping Stone Step ${stoneStepCount + 1}</h3>
+                        <p>All net cost changes are non-negative. Optimal solution reached!</p>
+                        <table class="step-table">
+                        <tr><th>Unoccupied Cell</th><th>Net Cost Change</th></tr>`;
+                        
+                    for (const change of netCostChanges) {
+                        const cellLabel = `(${change.i < sources ? 'S'+(change.i+1) : 'Dummy'}, 
+                                          ${change.j < destinations ? 'D'+(change.j+1) : 'Dummy'})`;
+                        optimalHTML += `<tr><td>${cellLabel}</td><td>${change.netChange}</td></tr>`;
+                    }
+                    
+                    optimalHTML += `</table></div>`;
+                    solutionSteps.innerHTML += optimalHTML;
+                } else {
+                    // Improvement possible, make the change
+                    const bestChange = mostNegative;
+                    const loop = bestChange.loop;
+                    
+                    // Find minimum allocation among negative positions (odd-indexed cells in the loop)
+                    let minAllocation = Infinity;
+                    for (let k = 1; k < loop.length - 1; k += 2) { // Start from 1 to skip the unoccupied cell
+                        const cell = loop[k];
+                        if (currentAllocation[cell.i][cell.j] < minAllocation) {
+                            minAllocation = currentAllocation[cell.i][cell.j];
+                        }
+                    }
+                    
+                    // Create a copy for the before state
+                    let beforeAllocation = JSON.parse(JSON.stringify(currentAllocation));
+                    
+                    // Update the allocations along the loop
+                    for (let k = 0; k < loop.length - 1; k++) { // -1 to avoid applying changes twice to the starting cell
+                        const cell = loop[k];
+                        if (k % 2 === 0) { // Even positions get positive sign (including unoccupied)
+                            currentAllocation[cell.i][cell.j] += minAllocation;
+                        } else { // Odd positions get negative sign
+                            currentAllocation[cell.i][cell.j] -= minAllocation;
+                        }
+                    }
+                    
+                    // Clean up any near-zero allocations (due to floating point errors)
+                    for (let i = 0; i < actualSources; i++) {
+                        for (let j = 0; j < actualDestinations; j++) {
+                            if (Math.abs(currentAllocation[i][j]) < 0.00001) {
+                                currentAllocation[i][j] = 0;
+                            }
+                        }
+                    }
+                    
+                    // Calculate new total cost
+                    let newCost = 0;
+                    for (let i = 0; i < actualSources; i++) {
+                        for (let j = 0; j < actualDestinations; j++) {
+                            if (currentAllocation[i][j] > 0 && i < sources && j < destinations) {
+                                newCost += currentAllocation[i][j] * costMatrix[i][j];
+                            }
+                        }
+                    }
+                    
+                    // Display the optimization step with enhanced visualization
+                    let stepHTML = `<div class="step">
+                        <h3>Stepping Stone Step ${stoneStepCount + 1}: Improving Solution</h3>
+                        <p>Found improvement opportunity at cell (${bestChange.i < sources ? 'S'+(bestChange.i+1) : 'Dummy'}, 
+                          ${bestChange.j < destinations ? 'D'+(bestChange.j+1) : 'Dummy'}) with net cost change: ${bestChange.netChange}</p>`;
+                        
+                    // Enhanced loop visualization
+                    stepHTML += '<div class="path-visualization">';
+                    stepHTML += '<h4>Closed Loop Path:</h4>';
+                    stepHTML += '<div class="path-step">';
+                    
+                    for (let k = 0; k < loop.length - 1; k++) { // -1 to avoid repeating the starting cell
+                        const current = loop[k];
+                        const sign = k % 2 === 0 ? '+' : '-';
+                        const cellLabel = `(${current.i < sources ? 'S'+(current.i+1) : 'Dummy'}, 
+                                         ${current.j < destinations ? 'D'+(current.j+1) : 'Dummy'})`;
+                        
+                        stepHTML += `<span class="cell-label">${cellLabel}</span>`;
+                        if (k < loop.length - 2) {
+                            stepHTML += `<span class="path-arrow">${sign}</span>`;
+                        }
+                    }
+                    
+                    stepHTML += '</div>';
+                    stepHTML += `<p>Minimum allocation among negative positions: ${minAllocation}</p>`;
+                    stepHTML += '</div>';
+                    
+                    // Before and After comparison
+                    stepHTML += '<div class="before-after">';
+                    
+                    // Before allocation
+                    stepHTML += '<div class="before">';
+                    stepHTML += '<h5>Before Change</h5>';
+                    stepHTML += '<table class="step-table">';
+                    
+                    // Header row
+                    stepHTML += '<tr><th></th>';
+                    for (let j = 0; j < actualDestinations; j++) {
+                        if (j < destinations) {
+                            stepHTML += `<th>D${j+1}</th>`;
+                        } else {
+                            stepHTML += '<th>Dummy</th>';
+                        }
+                    }
+                    stepHTML += '</tr>';
+                    
+                    // Data rows
+                    for (let i = 0; i < actualSources; i++) {
+                        if (i < sources) {
+                            stepHTML += `<tr><th>S${i+1}</th>`;
+                        } else {
+                            stepHTML += '<tr><th>Dummy</th>';
+                        }
+                        
+                        for (let j = 0; j < beforeAllocation[i].length; j++) {
+                            const isInLoop = loop.some(cell => cell.i === i && cell.j === j);
+                            
+                            if (beforeAllocation[i][j] > 0) {
+                                if (isInLoop) {
+                                    stepHTML += `<td class="highlight">${beforeAllocation[i][j]}</td>`;
+                                } else {
+                                    stepHTML += `<td>${beforeAllocation[i][j]}</td>`;
+                                }
+                            } else if (isInLoop && i === bestChange.i && j === bestChange.j) {
+                                stepHTML += `<td class="highlight">0</td>`;
+                            } else {
+                                stepHTML += '<td>-</td>';
+                            }
+                        }
+                        
+                        stepHTML += '</tr>';
+                    }
+                    
+                    stepHTML += '</table>';
+                    stepHTML += '</div>';
+                    
+                    // Change arrow
+                    stepHTML += '<div class="change-arrow">→</div>';
+                    
+                    // After allocation
+                    stepHTML += '<div class="after">';
+                    stepHTML += '<h5>After Change</h5>';
+                    stepHTML += '<table class="step-table">';
+                    
+                    // Header row
+                    stepHTML += '<tr><th></th>';
+                    for (let j = 0; j < actualDestinations; j++) {
+                        if (j < destinations) {
+                            stepHTML += `<th>D${j+1}</th>`;
+                        } else {
+                            stepHTML += '<th>Dummy</th>';
+                        }
+                    }
+                    stepHTML += '</tr>';
+                    
+                    // Data rows
+                    for (let i = 0; i < actualSources; i++) {
+                        if (i < sources) {
+                            stepHTML += `<tr><th>S${i+1}</th>`;
+                        } else {
+                            stepHTML += '<tr><th>Dummy</th>';
+                        }
+                        
+                        for (let j = 0; j < currentAllocation[i].length; j++) {
+                            const isInLoop = loop.some(cell => cell.i === i && cell.j === j);
+                            
+                            if (currentAllocation[i][j] > 0) {
+                                if (isInLoop) {
+                                    stepHTML += `<td class="highlight">${currentAllocation[i][j]}</td>`;
+                                } else {
+                                    stepHTML += `<td>${currentAllocation[i][j]}</td>`;
+                                }
+                            } else if (isInLoop) {
+                                stepHTML += `<td class="highlight">0</td>`;
+                            } else {
+                                stepHTML += '<td>-</td>';
+                            }
+                        }
+                        
+                        stepHTML += '</tr>';
+                    }
+                    
+                    stepHTML += '</table>';
+                    stepHTML += '</div>';
+                    stepHTML += '</div>';
+                    
+                    // Cost calculation
+                    stepHTML += '<div class="cost-change-calculation">';
+                    stepHTML += '<h4>Cost Change Calculation:</h4>';
+                    
+                    // Display the calculation
+                    stepHTML += '<p>New total cost: ';
+                    let costCalc = '';
+                    for (let i = 0; i < actualSources; i++) {
+                        for (let j = 0; j < actualDestinations; j++) {
+                            if (currentAllocation[i][j] > 0 && i < sources && j < destinations) {
+                                if (costCalc) costCalc += ' + ';
+                                costCalc += `(${currentAllocation[i][j]} × ${costMatrix[i][j]})`;
+                            }
+                        }
+                    }
+                    stepHTML += costCalc + ` = ${newCost}</p>`;
+                    
+                    // Display cost change
+                    const costReduction = currentTotalCost - newCost;
+                    stepHTML += `<p>Cost reduction: ${currentTotalCost} - ${newCost} = ${costReduction}</p>`;
+                    stepHTML += '</div>';
+                    
+                    stepHTML += '</div>';
+                    
+                    solutionSteps.innerHTML += stepHTML;
+                    currentTotalCost = newCost;
+                    stoneStepCount += 2; // Increment by 2 because we have two steps per iteration
+                }
+            }
+            
+            // Update final solution
+            finalSolution.innerHTML = `<h3>Final Optimized Solution</h3>
+                <p>Total Transportation Cost: ${currentTotalCost}</p>`;
+                
+            // Display final allocation table
+            let allocTableHTML = '<table class="step-table">';
+            
+            // Header row
+            allocTableHTML += '<tr><th></th>';
+            for (let j = 0; j < actualDestinations; j++) {
+                if (j < destinations) {
+                    allocTableHTML += `<th>D${j+1}</th>`;
+                } else {
+                    allocTableHTML += '<th>Dummy</th>';
+                }
+            }
+            allocTableHTML += '</tr>';
+            
+            // Data rows
+            for (let i = 0; i < actualSources; i++) {
+                if (i < sources) {
+                    allocTableHTML += `<tr><th>S${i+1}</th>`;
+                } else {
+                    allocTableHTML += '<tr><th>Dummy</th>';
+                }
+                
+                for (let j = 0; j < currentAllocation[i].length; j++) {
+                    if (currentAllocation[i][j] > 0) {
+                        const cost = costMatrix[i][j];
+                        allocTableHTML += `<td class="selected">${currentAllocation[i][j]} × ${cost}</td>`;
+                    } else {
+                        allocTableHTML += '<td>-</td>';
+                    }
+                }
+                
+                allocTableHTML += '</tr>';
+            }
+            
+            allocTableHTML += '</table>';
+            finalSolution.innerHTML += allocTableHTML;
+            
+            // Add final allocation summary
+            let summaryHTML = '<div class="allocation-summary">';
+            summaryHTML += '<h4>Optimized Allocation Summary:</h4><ul>';
+            for (let i = 0; i < actualSources; i++) {
+                for (let j = 0; j < actualDestinations; j++) {
+                    if (currentAllocation[i][j] > 0) {
+                        const fromLabel = i < sources ? `S${i+1}` : 'Dummy Source';
+                        const toLabel = j < destinations ? `D${j+1}` : 'Dummy Destination';
+                        const cost = costMatrix[i][j];
+                        
+                        summaryHTML += `<li>${fromLabel} to ${toLabel}: ${currentAllocation[i][j]} units × ${cost} = ${currentAllocation[i][j] * cost}</li>`;
+                    }
+                }
+            }
+            summaryHTML += `<li><strong>Total Cost: ${currentTotalCost}</strong></li>`;
+            summaryHTML += '</ul>';
+            
+            // Show comparison with initial solution
+            const improvement = totalCost - currentTotalCost;
+            const percentImprovement = ((improvement / totalCost) * 100).toFixed(2);
+            
+            summaryHTML += `<div class="final-solution">
+                <h4>Improvement Summary:</h4>
+                <ul>
+                    <li>Initial Cost (VAM): ${totalCost}</li>
+                    <li>Final Cost (Stepping Stone): ${currentTotalCost}</li>
+                    <li>Cost Reduction: ${improvement} (${percentImprovement}%)</li>
+                </ul>
+            </div>`;
+            
+            finalSolution.innerHTML += summaryHTML;
+        }
+
+        // Find best loop for stepping stone method
+        function findBestLoop(startI, startJ, allocation, numRows, numCols) {
+            // Try using the systematic loop finding algorithm
+            const loop = findSteppingStoneLoop(startI, startJ, allocation, numRows, numCols);
+            if (loop) {
+                return loop;
+            }
+            
+            // As a fallback, try the original approach
+            console.log(`Fallback: Trying original loop finding approach for (${startI},${startJ})`);
+            return findOriginalLoop(startI, startJ, allocation, numRows, numCols);
+        }
+
+        // Systematic approach to find loops
+        function findSteppingStoneLoop(startI, startJ, allocation, numRows, numCols) {
+            // Get all rows with allocations in them
+            const rowsWithAllocation = new Set();
+            const colsWithAllocation = new Set();
+            
+            // Map of rows to their allocated columns and vice versa
+            const rowToAllocatedCols = new Map();
+            const colToAllocatedRows = new Map();
+            
+            for (let i = 0; i < numRows; i++) {
+                for (let j = 0; j < numCols; j++) {
+                    if (allocation[i][j] > 0) {
+                        rowsWithAllocation.add(i);
+                        colsWithAllocation.add(j);
+                        
+                        // Build the row->cols mapping
+                        if (!rowToAllocatedCols.has(i)) {
+                            rowToAllocatedCols.set(i, []);
+                        }
+                        rowToAllocatedCols.get(i).push(j);
+                        
+                        // Build the col->rows mapping
+                        if (!colToAllocatedRows.has(j)) {
+                            colToAllocatedRows.set(j, []);
+                        }
+                        colToAllocatedRows.get(j).push(i);
+                    }
+                }
+            }
+            
+            // For each allocated cell in the same row as the starting cell
+            const startingRowCols = rowToAllocatedCols.get(startI) || [];
+            for (const col of startingRowCols) {
+                if (col === startJ) continue; // Skip if it's the starting position
+                
+                // Now we need to find rows that have allocations in this column
+                const colRows = colToAllocatedRows.get(col) || [];
+                for (const row of colRows) {
+                    if (row === startI) continue; // Skip if it's back to the starting row
+                    
+                    // Now we need to find columns that have allocations in this row
+                    const rowCols = rowToAllocatedCols.get(row) || [];
+                    for (const col2 of rowCols) {
+                        if (col2 === col) continue; // Skip if it's the same column we came from
+                        
+                        // Check if this column has an allocation in the starting row
+                        if (col2 === startJ) {
+                            // We found a loop!
+                            return [
+                                { i: startI, j: startJ }, // Starting cell (empty)
+                                { i: startI, j: col },    // Move right/left in same row
+                                { i: row, j: col },       // Move up/down in same column
+                                { i: row, j: startJ },    // Move right/left in new row
+                                { i: startI, j: startJ }  // Back to start
+                            ];
+                        }
+                        
+                        // If not directly back to the start, we check for longer loops
+                        const col2Rows = colToAllocatedRows.get(col2) || [];
+                        for (const row2 of col2Rows) {
+                            if (row2 === row) continue; // Skip if it's the same row
+                            
+                            // See if we can get back to the starting column
+                            const row2Cols = rowToAllocatedCols.get(row2) || [];
+                            if (row2Cols.includes(startJ)) {
+                                // We found a 6-node loop
+                                return [
+                                    { i: startI, j: startJ }, // Starting cell (empty)
+                                    { i: startI, j: col },    // Move right/left in same row
+                                    { i: row, j: col },       // Move up/down in same column
+                                    { i: row, j: col2 },      // Move right/left in new row
+                                    { i: row2, j: col2 },     // Move up/down in next column
+                                    { i: row2, j: startJ },   // Move right/left in last row
+                                    { i: startI, j: startJ }  // Back to start
+                                ];
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // If we didn't find a loop starting horizontally, try starting vertically
+            const startingColRows = colToAllocatedRows.get(startJ) || [];
+            for (const row of startingColRows) {
+                if (row === startI) continue; // Skip if it's the starting position
+                
+                // Find columns with allocations in this row
+                const rowCols = rowToAllocatedCols.get(row) || [];
+                for (const col of rowCols) {
+                    if (col === startJ) continue; // Skip if it's back to the starting column
+                    
+                    // Find rows with allocations in this column
+                    const colRows = colToAllocatedRows.get(col) || [];
+                    for (const row2 of colRows) {
+                        if (row2 === row) continue; // Skip if it's the same row
+                        
+                        // Check if this row has an allocation in the starting column
+                        if (row2 === startI) {
+                            // We found a loop!
+                            return [
+                                { i: startI, j: startJ }, // Starting cell (empty)
+                                { i: row, j: startJ },    // Move up/down in same column
+                                { i: row, j: col },       // Move right/left in new row
+                                { i: startI, j: col },    // Move up/down in new column
+                                { i: startI, j: startJ }  // Back to start
+                            ];
+                        }
+                    }
+                }
+            }
+            
+            // If we get here, we couldn't find a loop using our systematic approach
+            return null;
+        }
+
+        // Original recursive loop finding approach as a fallback
+        function findOriginalLoop(startI, startJ, allocation, numRows, numCols) {
+            // Start with the empty cell
+            const loop = [{ i: startI, j: startJ }];
+            
+            // Use a visited array to avoid infinite loops
+            const visited = Array(numRows).fill().map(() => Array(numCols).fill(false));
+            visited[startI][startJ] = true;
+            
+            // Find a path through basic cells that form a loop with the empty cell
+            if (findOriginalLoopHelper(startI, startJ, allocation, numRows, numCols, loop, visited)) {
+                // Make sure it's a proper closed loop (same start and end)
+                if (loop.length > 2 && 
+                    loop[0].i === loop[loop.length-1].i && 
+                    loop[0].j === loop[loop.length-1].j) {
+                    return loop;
+                }
+            }
+            return null;
+        }
+
+        // Recursive helper for the original approach
+        function findOriginalLoopHelper(startI, startJ, allocation, numRows, numCols, currentPath, visited, direction = null) {
+            const currentCell = currentPath[currentPath.length - 1];
+            
+            // If we've got at least 3 vertices (plus starting point), check if we can close the loop
+            if (currentPath.length >= 3) {
+                // The last cell in the current path
+                const lastCell = currentPath[currentPath.length - 1];
+                
+                // Check if we can return to the starting cell by a valid move
+                if ((lastCell.i === startI && direction !== 'horizontal') || 
+                    (lastCell.j === startJ && direction !== 'vertical')) {
+                    
+                    // We've found a valid loop
+                    currentPath.push({ i: startI, j: startJ });
+                    return true;
+                }
+            }
+        
+            // Try horizontal movement (same row, different column)
+            if (direction !== 'horizontal') {
+                const i = currentCell.i;
+                for (let j = 0; j < numCols; j++) {
+                    // Skip current column and non-basic cells (except start)
+                    if (j === currentCell.j || 
+                        (allocation[i][j] === 0 && !(i === startI && j === startJ))) {
+                        continue;
+                    }
+                    
+                    // Avoid revisiting cells
+                    if (visited[i][j]) continue;
+                    
+                    // Add this cell to the path
+                    currentPath.push({ i, j });
+                    visited[i][j] = true;
+                    
+                    // Recursive call - move vertically next
+                    if (findOriginalLoopHelper(startI, startJ, allocation, numRows, numCols, currentPath, visited, 'vertical')) {
+                        return true;
+                    }
+                    
+                    // If no loop found, backtrack
+                    currentPath.pop();
+                    visited[i][j] = false;
+                }
+            }
+            
+            // Try vertical movement (same column, different row)
+            if (direction !== 'vertical') {
+                const j = currentCell.j;
+                for (let i = 0; i < numRows; i++) {
+                    // Skip current row and non-basic cells (except start)
+                    if (i === currentCell.i || 
+                        (allocation[i][j] === 0 && !(i === startI && j === startJ))) {
+                        continue;
+                    }
+                    
+                    // Avoid revisiting cells
+                    if (visited[i][j]) continue;
+                    
+                    // Add this cell to the path
+                    currentPath.push({ i, j });
+                    visited[i][j] = true;
+                    
+                    // Recursive call - move horizontally next
+                    if (findOriginalLoopHelper(startI, startJ, allocation, numRows, numCols, currentPath, visited, 'horizontal')) {
+                        return true;
+                    }
+                    
+                    // If no loop found, backtrack
+                    currentPath.pop();
+                    visited[i][j] = false;
+                }
+            }
+            
+            // No valid loop found from this path
+            return false;
+        }
+
+        // Initialize with the default table
+        window.onload = generateTable;
+    </script>
+</body>
+</html>
